@@ -1,10 +1,12 @@
 [Unit]
-Description=Install security updates before nginx starts
+Description=Install security updates before nginx and SSH start
 Wants=network-online.target
 After=network-online.target
-# Ordering only: nginx also starts when this unit fails.
+# Ordering only: nginx and SSH also start when this unit fails.
 # A failed update must not keep the node out of service.
-Before=nginx.service
+# Keep SSH unavailable until a startup update (and any requested reboot)
+# completes, so Ansible cannot start post-deploy tasks on a node about to reboot.
+Before=nginx.service sshd.service
 
 [Service]
 Type=oneshot
