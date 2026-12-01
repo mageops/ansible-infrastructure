@@ -98,6 +98,10 @@ function handleData(data) {
 
 
     data.logEvents.forEach((item) => {
+        if (software === 'syslog' && item.message.includes('Userspace Out-Of-Memory (OOM) Killer Socket was skipped because of an unmet condition check')) {
+            return;
+        }
+
         handled.push(
             handleLogItem(
                 item,
