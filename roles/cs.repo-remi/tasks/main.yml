@@ -1,7 +1,7 @@
 - name: Install gpg cert
   rpm_key:
     state: present
-    key: https://rpms.remirepo.net/RPM-GPG-KEY-remi2021
+    key: https://mirror.dk.team.blue/remi/enterprise/9/RPM-GPG-KEY-remi
 
 - name: Ensure Remi's repo release package is installed and up-to-date
   dnf:
