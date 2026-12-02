@@ -43,6 +43,7 @@
   dnf:
     name: '*'
     state: latest
+    update_cache: yes
     exclude: "{{ packages_full_update_exclude }}"
   when: packages_full_update
   register: packages_update_command
