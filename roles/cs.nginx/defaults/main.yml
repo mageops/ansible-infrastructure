@@ -1,6 +1,6 @@
 nginx_remove_default_vhost: yes
 nginx_client_max_body_size: 20M
-
+nginx_worker_connections: 1024
 nginx_package: nginx
 nginx_packages_extra: []
 
@@ -14,6 +14,10 @@ nginx_included_dir: "{{ nginx_etc_dir }}/include.d"
 nginx_serverd_dir: "{{ nginx_etc_dir }}/server.d"
 nginx_serverd_defaults_dir: "{{ nginx_etc_dir }}/server.d/defaults"
 nginx_modules_conf_dir: "{{ nginx_etc_dir }}/modules.d"
+
+nginx_real_ip_trusted_addresses:
+  - 127.0.0.1
+  - "{{ mageops_varnish_host }}"
 
 # --- Automatic auto-loaded config file cleanup ---
 # See comment in `tasks/099-cleanup.yml` for details.

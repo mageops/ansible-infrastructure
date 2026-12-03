@@ -1,0 +1,69 @@
+- name: Ensure Podman is installed (RHEL/CentOS/Amazon Linux 2023)
+  ansible.builtin.dnf:
+    name:
+      - podman
+      - containers-common
+      - slirp4netns
+      - fuse-overlayfs
+    state: present
+
+- name: Pull Google Tag Manager Server-Side image
+  containers.podman.podman_image:
+    name: gcr.io/cloud-tagging-10302018/gtm-cloud-image
+    tag: stable
+
+- name: Set GTM preview server URL for path routing
+  ansible.builtin.set_fact:
+    gtm_preview_server_url: "https://{{ gtm_path_host }}/{{ gtm_preview_path_prefix }}"
+  when: gtm_routing_mode == 'path'
+
+- name: Set GTM preview server URL for subdomain routing
+  ansible.builtin.set_fact:
+    gtm_preview_server_url: "https://{{ mageops_gtm_preview_domain }}"
+  when: gtm_routing_mode == 'subdomain'
+
+# MAIN (tagging) container
+- name: Run GTM SS main container and create systemd service
+  containers.podman.podman_container:
+    name: gtm
+    image: gcr.io/cloud-tagging-10302018/gtm-cloud-image:stable
+    state: started
+    restart_policy: always
+    healthcheck_failure_action: kill
+    publish:
+      - "8080:8080"
+    env:
+      PORT: "8080"
+      PREVIEW_SERVER_URL: "{{ gtm_preview_server_url }}"
+      CONTAINER_CONFIG: "{{ gtm_container_config }}"
+    generate_systemd:
+      path: /etc/systemd/system
+      restart_policy: always
+
+# PREVIEW container (separate instance)
+- name: Run GTM SS preview container and create systemd service
+  containers.podman.podman_container:
+    name: gtm-preview
+    image: gcr.io/cloud-tagging-10302018/gtm-cloud-image:stable
+    state: started
+    restart_policy: always
+    healthcheck_failure_action: kill
+    publish:
+      - "8081:8080"
+    env:
+      PORT: "8080"
+      RUN_AS_PREVIEW_SERVER: "true"
+      CONTAINER_CONFIG: "{{ gtm_container_config }}"
+    generate_systemd:
+      path: /etc/systemd/system
+      restart_policy: always
+
+- name: Reload systemd and enable services
+  ansible.builtin.systemd:
+    name: "{{ item }}"
+    enabled: yes
+    state: started
+    daemon_reload: yes
+  loop:
+    - container-gtm.service
+    - container-gtm-preview.service

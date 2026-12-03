@@ -99,12 +99,10 @@
 
   roles:
     - role: geerlingguy.ntp
-    - role: cs.switch-to-dnf
     - role: cs.cron
     - role: cs.swap
     - role: cs.earlyoom
     - role: cs.packages
-    - role: cs.provisioning-migrations
 
     - role: cs.mageops-cli-user
       mageops_cli_user: root

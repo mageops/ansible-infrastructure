@@ -48,8 +48,8 @@ shlink_anonymize_remote_addr: yes
 shlink_web_worker_num: 16
 shlink_task_worker_num: 16
 
-# Target docker container tag
-shlink_version: 4.5.0
+# Target container tag and digest
+shlink_version: 5.1.8-php8.5.13@sha256:d6312f7e7977d67caccfdb44352417f90aa96f02c234a0c2c919b15ec0963512
 
 # GeoLite DB license key
 shlink_geolite_license_key: ~

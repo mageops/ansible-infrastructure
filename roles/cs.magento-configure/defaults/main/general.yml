@@ -31,16 +31,18 @@ magento_redis_cache_l2: no
 magento_redis_cache_l2_dir: /dev/shm
 magento_session_max_redis_concurrency: 15
 
-# Use legacy cache backend class 'Cm_Cache_Backend_Redis'
-# which is the only one available for Magento < 2.3.5 !
-# See: https://devdocs.magento.com/guides/v2.4/config-guide/redis/redis-pg-cache.html#new-redis-cache-implementation
-magento_redis_cache_backend_legacy: yes
-magento_redis_cache_backend_fqcn: >-
-  {{ magento_redis_cache_backend_legacy
-      | ternary(
-          'Cm_Cache_Backend_Redis',
-          '\Magento\Framework\Cache\Backend\Redis'
-        ) }}
+# --- Symfony Cache based Level 2 cache (Magento >= 2.4.9) ---
+# Magento 2.4.9 ships a new, PSR-6 compliant L2 cache backend ('symfony_l2')
+# Auto-selected based on magento_version; override to force a specific backend.
+# See: https://experienceleague.adobe.com/en/docs/commerce-operations/configuration-guide/cache/level-two-cache
+magento_redis_cache_l2_symfony: "{{ magento_version is version('2.4.9', '>=') }}"
+magento_redis_cache_l2_symfony_serializer: igbinary
+magento_redis_cache_l2_symfony_compression_lib: gzip
+magento_redis_cache_l2_symfony_persistent: yes
+magento_redis_cache_l2_symfony_use_lua: yes
+magento_redis_cache_l2_symfony_timeout: "2.5"
+magento_redis_cache_l2_symfony_read_timeout: "2.0"
+magento_redis_cache_l2_symfony_cleanup_percentage: 90
 
 magento_consumer_workers_enable: yes
 magento_consumer_workers:
@@ -82,8 +84,20 @@ magento_scd_strategy: quick
 
 # We need a t3.small builder or frequently it will run out of memory
 # So setting the default at 1 upon consideration
-magento_scd_parallel_jobs: "{{ ansible_processor_vcpus }}"
+magento_scd_parallel_jobs: "{{ ansible_facts.processor_vcpus }}"
 magento_scd_excluded_themes: []
+
+# Optional setup:static-content:deploy skip flags
+magento_scd_no_javascript: no
+magento_scd_no_js_bundle: no
+magento_scd_no_css: no
+magento_scd_no_less: no
+magento_scd_no_images: no
+magento_scd_no_fonts: no
+magento_scd_no_html: no
+magento_scd_no_misc: no
+magento_scd_no_html_minify: no
+magento_scd_no_parent: no
 
 # Tip: When using custom themes exclude luma
 # magento_scd_excluded_themes

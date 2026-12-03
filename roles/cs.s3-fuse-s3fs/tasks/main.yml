@@ -12,7 +12,7 @@
 - name: Allow non-root users to specify the allow_other or allow_root mount options
   lineinfile:
     dest: "/etc/fuse.conf"
-    regexp: "^#user_allow_other$"
+    regexp: "^#\\s*user_allow_other$"
     line: "user_allow_other"
     state: present
     backrefs: yes

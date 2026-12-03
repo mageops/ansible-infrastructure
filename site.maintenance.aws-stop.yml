@@ -12,13 +12,13 @@
       when: stop_asg
       block:
         - name: Get App Node Auto Scaling Groups
-          community.aws.ec2_asg_info:
+          amazon.aws.autoscaling_group_info:
             region: "{{ aws_region }}"
             tags: "{{ aws_tags_base | combine(aws_tags_role_app) }}"
           register: stop_asg_facts
 
         - name: Scale down ASG to zero
-          ec2_asg:
+          amazon.aws.autoscaling_group:
             name: "{{ item.name }}"
             region: "{{ aws_region }}"
             state: present
@@ -40,9 +40,9 @@
         - "{{ aws_persistent_node_instance }}"
         - "{{ aws_varnish_node_instance }}"
 
-    - name: Scale down all App Node ASGs
+    - name: Scale down all App and PIO Node ASGs
       when: stop_asg
-      ec2_asg:
+      amazon.aws.autoscaling_group:
         name: "{{ item.auto_scaling_group_name }}"
         region: "{{ aws_region }}"
         state: present
@@ -52,13 +52,33 @@
       with_items:
         - "{{ aws_autoscaling_app }}"
         - "{{ aws_autoscaling_app_extra }}"
+        - "{{ aws_autoscaling_app_pio }}"
 
-    - name: Stop RDS instance
+    - name: Stop Aurora RDS cluster
+      ansible.builtin.command:
+        argv:
+          - aws
+          - rds
+          - stop-db-cluster
+          - --db-cluster-identifier
+          - "{{ aws_rds_cluster.db_cluster_identifier }}"
+          - --region
+          - "{{ aws_region }}"
+      changed_when: true
+      when:
+        - stop_rds
+        - aws_rds_cluster is defined
+        - aws_rds_cluster.status == "available"
+
+    - name: Stop standalone RDS instance
       rds_instance:
         state: stopped
         region: "{{ aws_region }}"
         db_instance_identifier: "{{ aws_rds_instance.db_instance_identifier }}"
-      when: stop_rds and aws_rds_instance is defined
+      when:
+        - stop_rds
+        - aws_rds_instance is defined
+        - aws_rds_instance.db_cluster_identifier is not defined or not aws_rds_instance.db_cluster_identifier
 
   vars:
     stop: yes

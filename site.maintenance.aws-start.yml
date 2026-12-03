@@ -16,6 +16,14 @@
         region: "{{ aws_region }}"
         state: running
         wait: yes
+      register: start_ec2_result
+      # Retry only capacity errors so that unexpected failures fail immediately.
+      until: >-
+        start_ec2_result is not failed or
+        'InsufficientInstanceCapacity' not in (start_ec2_result.msg | default(''))
+      # Retry delays total up to four hours (240 retries x 60 seconds)
+      retries: 240
+      delay: 60
       with_items:
         - "{{ aws_persistent_node_instance }}"
         - "{{ aws_varnish_node_instance }}"
@@ -32,20 +40,20 @@
       when: start_asg
       block:
         - name: Get Auto Scaling Groups for App
-          community.aws.ec2_asg_info:
+          amazon.aws.autoscaling_group_info:
             region: "{{ aws_region }}"
             tags: "{{ aws_tags_base | combine(aws_tags_node_app) }}"
           register: start_asg_facts
 
         - name: Scale up ASG
-          ec2_asg:
+          amazon.aws.autoscaling_group:
             name: "{{ item.name }}"
             region: "{{ aws_region }}"
             state: present
             desired_capacity: "{{ aws_app_asg_desired_capacity | default(1) }}"
             min_size: "{{ aws_app_asg_min_size | default(1) }}"
             wait_for_instances: yes
-            wait_timeout: 600
+            wait_timeout: 14400
           with_items: "{{ start_asgs }}"
           vars:
             start_asgs: "{{ start_asg_facts | json_query('results[].{ name: auto_scaling_group_name } ') }}"
@@ -54,30 +62,62 @@
       when: start_asg and (aws_extra_app_asg_enable or magento_aws_ondemand_import_instance_enable)
       block:
         - name: Get Auto Scaling Groups for Extra App
-          community.aws.ec2_asg_info:
+          amazon.aws.autoscaling_group_info:
             region: "{{ aws_region }}"
             tags: "{{ aws_tags_base | combine(aws_tags_node_extra_app) }}"
           register: start_asg_facts
 
         - name: Scale up ASG
-          ec2_asg:
+          amazon.aws.autoscaling_group:
             name: "{{ item.name }}"
             region: "{{ aws_region }}"
             state: present
             desired_capacity: "{{ aws_extra_app_asg_desired_capacity | default(0) }}"
             min_size: "{{ aws_extra_app_asg_min_size | default(0) }}"
             wait_for_instances: yes
-            wait_timeout: 600
+            wait_timeout: 14400
           with_items: "{{ start_asgs }}"
           vars:
             start_asgs: "{{ start_asg_facts | json_query('results[].{ name: auto_scaling_group_name } ') }}"
 
-    - name: Start RDS instance
+    - name: Scale up PIO ASGs
+      when: start_asg and mageops_pio_worker_enable and mageops_pio_worker_dedicated_asg
+      amazon.aws.autoscaling_group:
+        name: "{{ item.auto_scaling_group_name }}"
+        region: "{{ aws_region }}"
+        state: present
+        desired_capacity: "{{ aws_pio_asg_desired_capacity | default(1) }}"
+        min_size: "{{ aws_pio_asg_min_size | default(1) }}"
+        wait_for_instances: yes
+        wait_timeout: 14400
+      with_items:
+        - "{{ aws_autoscaling_app_pio }}"
+
+    - name: Start Aurora RDS cluster
+      ansible.builtin.command:
+        argv:
+          - aws
+          - rds
+          - start-db-cluster
+          - --db-cluster-identifier
+          - "{{ aws_rds_cluster.db_cluster_identifier }}"
+          - --region
+          - "{{ aws_region }}"
+      changed_when: true
+      when:
+        - start_rds
+        - aws_rds_cluster is defined
+        - aws_rds_cluster.status == "stopped"
+
+    - name: Start standalone RDS instance
       rds_instance:
         state: started
         region: "{{ aws_region }}"
         db_instance_identifier: "{{ aws_rds_instance.db_instance_identifier }}"
-      when: start_rds and aws_rds_instance is defined
+      when:
+        - start_rds
+        - aws_rds_instance is defined
+        - aws_rds_instance.db_cluster_identifier is not defined or not aws_rds_instance.db_cluster_identifier
 
   vars:
     start: yes

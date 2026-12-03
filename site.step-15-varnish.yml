@@ -6,7 +6,6 @@
       delegate_to: localhost
       become: no
       when: aws_use
-    - role: cs.switch-to-dnf
     - role: cs.versionlock
       node_name: varnish
       versionlock_packages: "{{ versionlock_varnish_packages + versionlock_varnish_packages_base + versionlock_varnish_packages_extra }}"
@@ -24,6 +23,8 @@
       packages_install: "{{ mageops_packages_common + mageops_packages_varnish + mageops_packages_varnish_extra }}"
       packages_remove: "{{ mageops_packages_banned }}"
       packages_full_update: no
+    - role: cs.mageops-cli
+      when: aws_use
     - role: cs.mageops-cli-profile
     - role: cs.mageops-cli-user
       mageops_cli_user: root
@@ -48,16 +49,16 @@
     - role: cs.nginx-url-blacklist
       nginx_blacklist_urls: "{{ nginx_blacklist_urls_default + nginx_blacklist_urls_project | default([]) }}"
     - role: cs.nginx-language-redirect
-      when: mageops_language_redirect_enable and mageops_language_redirect_mode == "normal"
+      nginx_language_redirect_enabled: "{{ mageops_language_redirect_enable and mageops_language_redirect_mode == 'normal' }}"
     - role: cs.nginx-language-redirect-multilevel
-      when: mageops_language_redirect_enable and mageops_language_redirect_mode == "multilevel"
+      nginx_language_redirect_multilevel_enabled: "{{ mageops_language_redirect_enable and mageops_language_redirect_mode == 'multilevel' }}"
     - role: cs.pio
       vars:
         pio_tasks: varnish
       when: mageops_pio_worker_enable
     - role: cs.nginx-https-termination
+      https_termination_enabled: "{{ mageops_https_termination_enable }}"
       https_termination_upstream_port: "{{ mageops_varnish_port }}"
-      when: mageops_https_termination_enable
     - role: cs.cloudflare
     - role: cs.varnish
       varnish_port: "{{ mageops_varnish_port }}"
@@ -82,7 +83,7 @@
       when: varnish_standalone and aws_use
     - role: cs.mageops-cli-profile
     - role: cs.goaccess
-      when: goaccess_enable
+      goaccess_enabled: "{{ goaccess_enable }}"
     - role: cs.aws-logs
       aws_logs_log_magento_crash_reports: no
       aws_logs_stream_name: "{{ mageops_node_role }}"
@@ -95,8 +96,8 @@
       when: mageops_monitoring_enabled
 
     - role: cs.packages
+    - role: cs.dnf-automatic
     - role: cs.tracer
-    - role: cs.pkg-mgr-cleanup
 
   tasks:
     - set_fact:

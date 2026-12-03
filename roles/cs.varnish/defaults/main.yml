@@ -67,7 +67,7 @@ varnish_thread_pool_stack: 128k
 
 # Max. number of thread pools that should be at most the number of vCPUs
 # See: https://varnish-cache.org/docs/6.0/reference/varnishd.html#thread-pool-max
-varnish_thread_pools: "{{ ansible_processor_vcpus }}"
+varnish_thread_pools: "{{ ansible_facts.processor_vcpus }}"
 
 # The min/max number of threads per pool
 varnish_thread_pool_max: "{{ [(varnish_thread_mem_quota | int / varnish_thread_mem_est | int / varnish_thread_pools | int) | int, 20] | max }}"
@@ -137,6 +137,8 @@ varnish_throttling_rules: []
 # This can be used to add for example generic POST limit
 varnish_throttling_rules_always: []
 
+varnish_user_agent_blacklist: []
+
 varnish_backend_instances_extra: []
 varnish_backend_instances_app:
   - private_ip_address: "{{ varnish_default_backend_ip }}"
@@ -159,6 +161,7 @@ varnish_vcl_backend_error_extra: ""
 #Send original URL to backend
 varnish_original_url: false
 varnish_strip_params: ['gclid']
+varnish_strip_params_extra: []
 
 # To be used for advanced customizations
 varnish_url_replace: []
@@ -231,3 +234,18 @@ varnish_gzip_bypass_extensions:
   - bz2
   - webp
   - tbz
+
+# List of url prefixes that will not be protected by basic auth, when `varnish_secure_site` is enabled
+# Urls are interpreted as varnish regular expressions
+# Each url should start with `/`
+varnish_auth_bypass_urls: []
+varnish_custom_bypass: []
+gtm_enabled: false
+# Supported values: subdomain, path
+gtm_routing_mode: subdomain
+# Path segment without leading or trailing slash, for example: gtm
+gtm_path_prefix: ""
+gtm_preview_path_prefix: ""
+gtm_path_host: "{{ magento_hostname | default('') }}"
+# Set the real value in credentials.yaml.
+gtm_container_config: ""

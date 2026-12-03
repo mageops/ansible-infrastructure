@@ -1,4 +1,6 @@
 # Choice mode for geoip level
+nginx_language_redirect_multilevel_enabled: true
+
 # geolite2 - use geolite2 location data to determine location
 #   language codes are uppercase 2 letter codes
 #   eg: PL, US
@@ -33,9 +35,7 @@ nginx_language_redirect_multilevel_rules: []
 #   rewrite:
 #     source: "^/(.*)$"
 #     target: "/en/$1"
-
-
-
+#     rewrite_type: "permanent" # optional, default is "redirect"
 
 # configuration file paths
 nginx_language_redirect_multilevel_conf_filename: "30-language-redirect.conf"

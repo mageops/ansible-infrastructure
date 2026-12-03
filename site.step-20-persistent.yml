@@ -16,7 +16,8 @@
       delegate_facts: no
       become: no
       when: aws_use
-    - role: cs.switch-to-dnf
+    - role: cs.repo-rabbitmq
+      when: mageops_rabbitmq_create
     - role: cs.versionlock
       node_name: persistent
       versionlock_packages: "{{ versionlock_persistent_packages + versionlock_persistent_packages_base + versionlock_persistent_packages_extra }}"
@@ -34,6 +35,8 @@
       packages_install: "{{ mageops_packages_common + mageops_packages_persistent + mageops_packages_persistent_extra }}"
       packages_remove: "{{ mageops_packages_banned }}"
       packages_full_update: no
+    - role: cs.mageops-cli
+      when: aws_use
     - role: cs.mageops-cli-profile
     - role: cs.mageops-cli-user
       mageops_cli_user: root
@@ -54,7 +57,7 @@
       when: (redis_valkey_flavor in ['redis', 'valkey']) and not redis_aws_elasticache_use
     - role: cs.redis
       redis_instance_name: sessions
-      redis_databases: 1
+      redis_databases: "{{ redis_sessions_databases }}"
       redis_port: "{{ mageops_redis_sessions_port }}"
       redis_maxmemory_policy: "{{ redis_sessions_maxmemory_policy }}"
       redis_maxmemory: "{{ redis_sessions_maxmemory }}"
@@ -84,7 +87,7 @@
           password: "{% if magento_rabbitmq_queue %}{{ magento_rabbitmq_password | mandatory }}{% endif %}"
       when: mageops_rabbitmq_create
     - role: cs.ssh-proxy-user
-      when: mageops_ssh_proxy_persistant
+      when: mageops_ssh_proxy_persistant | bool
     - role: cs.tinyproxy
       tinyproxy_enabled: "{{ mageops_tinyproxy_persistant_enabled  }}"
     - role: cs.monitoring
@@ -93,8 +96,8 @@
       monitoring_redis_exporter_enabled: yes
       when: mageops_monitoring_enabled
     - role: cs.packages
+    - role: cs.dnf-automatic
     - role: cs.tracer
-    - role: cs.pkg-mgr-cleanup
 
   tasks:
     - set_fact:

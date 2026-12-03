@@ -22,8 +22,8 @@
       become: no
       when: aws_use
 
-    - role: cs.switch-to-dnf
-
+    - role: cs.mageops-cli
+      when: aws_use
     - role: cs.mageops-cli-user
       mageops_cli_user: root
       mageops_cli_user_bashrc_fragments:
@@ -103,7 +103,7 @@
       nginx_fcgi_backend_debug_socket: "{{ php_fpm_debug_pool_fcgi_socket_path }}"
 
     - role: cs.nginx-https-termination
-      when: mageops_app_node_https_termination_enable
+      https_termination_enabled: "{{ mageops_app_node_https_termination_enable }}"
       nginx_blacklist_urls: "{{ mageops_app_node_https_termination_enable | ternary(mageops_app_node_nginx_blacklist_urls, []) }}"
       https_termination_upstream_port: "{{ mageops_varnish_port }}"
 
@@ -135,10 +135,13 @@
       when: blackfire_install
 
     - role: cs.s3-fuse-s3fs
-      when: aws_use and not s3fs_mount_use_goofys | default(false)
+      when: aws_use and s3_mount_backend | default('s3fs') == 's3fs'
 
     - role: cs.s3-fuse-goofys
-      when: aws_use and s3fs_mount_use_goofys | default(false)
+      when: aws_use and s3_mount_backend | default('s3fs') == 'goofys'
+
+    - role: cs.s3-fuse-rclone
+      when: aws_use and s3_mount_backend | default('s3fs') == 'rclone'
 
     - role: pinkeen.postfix
 
@@ -162,7 +165,7 @@
       when: mageops_install_magerun
 
     - role: cs.ssh-tunel
-      when: mageops_ssh_proxy_persistant
+      when: mageops_ssh_proxy_persistant | bool
 
     - role: cs.new-relic
       when: mageops_new_relic_enabled
@@ -175,6 +178,11 @@
     # We need to upgrade packages at the end as they might break some ansible action
     # ansible would need to recconnect to node to refresh some python dependencies
     - role: cs.packages
+    # Configure automatic updates for launched nodes without patching or
+    # rebooting the builder. Startup updates run on the image's next boot.
+    - role: cs.dnf-automatic
+      security_updates_startup_enabled: yes
+      security_updates_start_timers: no
 
   tasks:
     - set_fact:

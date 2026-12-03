@@ -1,6 +1,8 @@
 - name: Get list of RDS instances
-  community.aws.rds_instance_info:
+  amazon.aws.rds_instance_info:
     region: "{{ aws_region }}"
+  vars:
+    ansible_python_interpreter: "{{ ansible_playbook_python }}"
   register: rds_instances_info
 
 - name: Set list of rds instances
@@ -27,11 +29,42 @@
     aws_rds_instance_host: "{{ (aws_rds_instances | first).endpoint.address }}"
   when: aws_rds_instances | length > 0
 
-- debug:
-    msg: "Found MySQL RDS instance: {{ aws_rds_instance.db_instance_identifier }} / {{ aws_rds_instance.endpoint.address }} ({{ aws_rds_instance.engine }} v{{ aws_rds_instance.engine_version }})"
+- name: Get facts about project's RDS cluster
+  amazon.aws.rds_cluster_info:
+    region: "{{ aws_region }}"
+    db_cluster_identifier: "{{ aws_rds_instance.db_cluster_identifier }}"
+  register: rds_cluster_info
+  when:
+    - aws_rds_instance is defined
+    - (aws_rds_instance.db_cluster_identifier | default('', true) | string | length) > 0
+    - aws_rds_instance.engine is match("^aurora")
+
+- name: Set facts about project's RDS cluster
+  set_fact:
+    aws_rds_cluster: "{{ rds_cluster_info.clusters | first }}"
+  when:
+    - rds_cluster_info.clusters is defined
+    - rds_cluster_info.clusters | length > 0
+
+- name: Show project's RDS instance
+  debug:
+    msg: >-
+      Found MySQL RDS instance: {{ aws_rds_instance.db_instance_identifier }} / {{ aws_rds_instance.endpoint.address }}
+      ({{ aws_rds_instance.engine }} v{{ aws_rds_instance.engine_version }})
   when: aws_rds_instance is defined
+
+- name: Show project's RDS cluster
+  debug:
+    msg: >-
+      Found RDS cluster: {{ aws_rds_cluster.db_cluster_identifier }}
+      ({{ aws_rds_cluster.engine }} v{{ aws_rds_cluster.engine_version }}, status: {{ aws_rds_cluster.status }})
+  when: aws_rds_cluster is defined
 
 - name: Set MySQL host to the RDS instance
   set_fact:
     mageops_mysql_host: "{{ aws_rds_instance.endpoint.address }}"
-  when: aws_rds_create and aws_rds_instance | default(false, true)
+  when:
+    - aws_rds_create | bool
+    - aws_rds_instance is defined
+    - aws_rds_instance.endpoint is defined
+    - aws_rds_instance.endpoint.address is defined

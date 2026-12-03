@@ -2,7 +2,7 @@ shlink_instance_suffix: "{{ shlink_instance | default(false, true) | ternary('_'
 shlink_service_name: "shlink{{ shlink_instance_suffix }}"
 
 shlink_container_name: "shlink{{ shlink_instance_suffix }}"
-shlink_container_image: "docker.io/shlinkio/shlink:{{ shlink_version }}"
+shlink_container_image: "harbor.creativestyle.eu/shlink/shlink:{{ shlink_version }}"
 
 shlink_conf_volume_src: "{{ shlink_home }}/conf"
 shlink_conf_mountpoint: "/etc/shlink/config/params"
