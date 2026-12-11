@@ -1,4 +1,6 @@
 php_repo_remi_package_name: https://rpms.remirepo.net/enterprise/remi-release-9.rpm
+php_repo_remi_mirror_enabled: no
+php_repo_remi_mirror_url: ""
 php_repo_remi_variants_enabled:
   - safe
 

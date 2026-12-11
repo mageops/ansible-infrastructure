@@ -1377,6 +1377,9 @@ magento_efs_app_node_mounts: []
 
 php_version: 7.4
 
+php_repo_remi_mirror_url: ""
+php_repo_remi_mirror_enabled: "{{ (php_repo_remi_mirror_url | default('', true) | string | length) > 0 }}"
+
 php_packages_php7:
   - php-cli
   - php-common
