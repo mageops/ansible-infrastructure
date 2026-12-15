@@ -91,6 +91,14 @@
     create: yes
   notify: Reload systemctl daemon
 
+- name: Reload nginx after certificate renewal
+  copy:
+    dest: /etc/letsencrypt/renewal-hooks/deploy/reload-nginx.sh
+    mode: '0755'
+    content: |
+      #!/bin/sh
+      /usr/bin/systemctl reload nginx
+
 - name: Enable certbot renew timer unit
   when: https_termination_certbot_run is changed
   systemd:

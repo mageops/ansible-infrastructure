@@ -34,6 +34,7 @@ ExecStart=/usr/bin/podman \
                     {% for mount in shlink_data_mounts -%}
                     --volume {{ shlink_data_volume_src }}/{{ mount }}:{{ shlink_data_mountpoint_base }}/{{ mount }} \
                     {% endfor -%}
+                    --env PORT={{ shlink_http_container_port }} \
                     --publish {{ shlink_http_bind_host }}:{{ shlink_http_bind_port }}:{{ shlink_http_container_port }} \
                     --name {{ shlink_container_name }} \
                         {{ shlink_container_image }}

@@ -33,6 +33,7 @@
     shlink_home: "/home/{{ shlink_user }}"
     shlink_http_bind_port: 8080
     shlink_http_bind_host: 127.0.0.1
+    cloudflare_enabled: no
 
     ### Base MageOps params
 
@@ -122,6 +123,8 @@
       https_termination_upstream_port: 8080
       mageops_pio_worker_enable: false
       nginx_blacklist_vhost_check_include_file: false
+    - role: cs.dnf-automatic
+      security_updates_enabled: yes
 
 
 
