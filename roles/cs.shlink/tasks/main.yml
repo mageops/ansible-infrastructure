@@ -98,23 +98,16 @@
             | rejectattr('value', 'none') | list
             | items2dict
       }}
+  no_log: true
 
-- name: Print backend configuration
-  debug:
-    msg: |
-      ============================================
-      =      Effective Backend Configuration     =
-      ============================================
-
-      {{ shlink_json_config | to_nice_yaml }}
-
-- name: Configure backend app
-  copy:
-    dest: "{{ shlink_conf_volume_src }}/shlink.config.json"
-    content: "{{ shlink_json_config | to_nice_json }}"
+- name: Configure Shlink container environment
+  template:
+    src: shlink.env.j2
+    dest: "{{ shlink_env_path }}"
     owner: "{{ shlink_user }}"
     group: "{{ shlink_group }}"
-    mode: "0640"
+    mode: "0600"
+  no_log: true
   notify: Restart shlink
 
 - name: Configure backend systemd service

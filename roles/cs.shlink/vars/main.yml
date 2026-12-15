@@ -6,6 +6,24 @@ shlink_container_image: "docker.io/shlinkio/shlink:{{ shlink_version }}"
 
 shlink_conf_volume_src: "{{ shlink_home }}/conf"
 shlink_conf_mountpoint: "/etc/shlink/config/params"
+shlink_env_path: "{{ shlink_home }}/shlink.env"
+
+shlink_env_key_map:
+  anonymize_remote_addr: ANONYMIZE_REMOTE_ADDR
+  base_path: BASE_PATH
+  base_url_redirect_to: DEFAULT_BASE_URL_REDIRECT
+  default_short_codes_length: DEFAULT_SHORT_CODES_LENGTH
+  delete_short_url_threshold: DELETE_SHORT_URL_THRESHOLD
+  disable_track_param: DISABLE_TRACK_PARAM
+  geolite_license_key: GEOLITE_LICENSE_KEY
+  invalid_short_url_redirect_to: DEFAULT_INVALID_SHORT_URL_REDIRECT
+  port: PORT
+  redirect_cache_lifetime: REDIRECT_CACHE_LIFETIME
+  redirect_status_code: REDIRECT_STATUS_CODE
+  regular_404_redirect_to: DEFAULT_REGULAR_404_REDIRECT
+  short_domain_host: DEFAULT_DOMAIN
+  task_worker_num: TASK_WORKER_NUM
+  web_worker_num: WEB_WORKER_NUM
 
 shlink_sqlite_dbdir: persistent
 
