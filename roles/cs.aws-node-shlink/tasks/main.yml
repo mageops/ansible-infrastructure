@@ -55,7 +55,7 @@
     region: "{{ aws_region }}"
     device_id: "{{ aws_shlink_ec2.instances[0].instance_id }}"
     ip: "{{ aws_shlink_node_elastic_ip }}"
-  when: aws_shlink_node_elastic_ip | default(false, true)
+  when: (aws_shlink_node_elastic_ip | default('', true) | string | length) > 0
 
 - name: Add shlink host to inventory
   add_host:
