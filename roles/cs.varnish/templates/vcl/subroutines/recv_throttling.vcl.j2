@@ -45,7 +45,11 @@
 {%- endmacro %}
 
 
-if (req.http.X-Real-Ip) {
+if (req.http.X-Real-Ip
+{% if varnish_throttling_whitelisted_ips | length > 0 %}
+    && !(std.ip(req.http.X-Real-Ip, "0.0.0.0") ~ throttling_ip_whitelist)
+{% endif %}
+) {
     {% for rule in varnish_throttling_rules %}
         {{ varnish_rate_limit_rule(rule) }}
         {%- if not loop.last -%}
