@@ -1,8 +1,42 @@
-- name: Install gpg cert
-  rpm_key:
-    state: present
-    key: https://rpms.remirepo.net/RPM-GPG-KEY-remi2021
+- name: Install Remi repositories from upstream
+  block:
+    - name: Ensure Remi repositories from MageOps mirror are gone
+      file:
+        path: /etc/yum.repos.d/mageops-remi.repo
+        state: absent
 
-- name: Ensure Remi's repo release package is installed and up-to-date
-  dnf:
-    name: "{{ php_repo_remi_package_name }}"
+    - name: Install gpg cert
+      rpm_key:
+        state: present
+        key: https://rpms.remirepo.net/RPM-GPG-KEY-remi2021
+
+    - name: Ensure Remi's repo release package is installed and up-to-date
+      dnf:
+        name: "{{ php_repo_remi_package_name }}"
+  when: not php_repo_remi_mirror_enabled | bool
+
+- name: Install Remi repositories from MageOps mirror
+  block:
+    - name: Install gpg cert from MageOps mirror
+      rpm_key:
+        state: present
+        key: "{{ php_repo_remi_mirror_url }}/RPM-GPG-KEY-remi2021"
+
+    - name: Ensure Remi's repo release package is gone
+      dnf:
+        name: remi-release
+        state: absent
+
+    - name: Configure Remi repositories from MageOps mirror
+      yum_repository:
+        name: "remi-{{ item }}"
+        description: "Remi's {{ item }} repository (MageOps mirror) for Enterprise Linux $releasever - $basearch"
+        file: mageops-remi
+        baseurl: "{{ php_repo_remi_mirror_url }}/enterprise/{{ ansible_facts.distribution_major_version }}/{{ item }}/$basearch/"
+        gpgcheck: yes
+        gpgkey: "{{ php_repo_remi_mirror_url }}/RPM-GPG-KEY-remi2021"
+        metadata_expire: "3600"
+      loop:
+        - safe
+        - modular
+  when: php_repo_remi_mirror_enabled | bool
