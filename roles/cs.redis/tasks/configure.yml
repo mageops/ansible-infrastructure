@@ -61,6 +61,18 @@
   notify:
     - "Restart redis/valkey"
 
+- name: Apply updated Redis/valkey systemd service unit
+  systemd:
+    daemon_reload: yes
+
+- name: Remove legacy Redis configuration after migration
+  file:
+    path: "/etc/{{ redis_daemon }}.conf"
+    state: absent
+  when:
+    - redis_valkey_flavor == 'redis'
+    - redis_conf_path == '/etc/redis/' ~ redis_daemon ~ '.conf'
+
 # This avoids OOM errors when redis saves to disk!
 #
 # Please see "Background saving fails with a fork() error under Linux even if I have a lot of free RAM!"

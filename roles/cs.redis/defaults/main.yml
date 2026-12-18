@@ -11,7 +11,7 @@ redis_package: "{{ redis_valkey_flavor }}"
 redis_daemon: "{{ redis_valkey_flavor }}{% if redis_instance_name %}-{{ redis_instance_name }}{% endif %}"
 
 
-redis_conf_path: "/etc/{{ redis_daemon }}.conf"
+redis_conf_path: "{{ '/etc/redis/' if redis_valkey_flavor == 'redis' else '/etc/' }}{{ redis_daemon }}.conf"
 redis_piddir: "/run/redis"
 redis_pidfile_path: "{{ redis_piddir }}/{{ redis_daemon }}.pid"
 
