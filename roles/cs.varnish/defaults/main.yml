@@ -111,6 +111,11 @@ varnish_error_page_url: no
 # which do not communicate.
 varnish_throttling: no
 
+# Client IPs or CIDR ranges excluded from all throttling rules.
+# Addresses are matched against X-Real-Ip supplied by the user-facing nginx.
+# Defaults to the CIDR ranges allowed by the SSH security group.
+varnish_throttling_whitelisted_ips: "{{ mageops_trusted_cidr_blocks | default([]) }}"
+
 # Throttling rules, an array of items, each containing:
 # - `id` (required) - unqiue string used internally for hash computation
 # - `path_pattern` (optional*) - regex pattern that defined affects request paths
