@@ -414,6 +414,10 @@ mageops::security_updates_startup_install() {
         return 0
     fi
 
+    if ! dnf makecache --refresh >/dev/null 2>&1;then
+        mageops::security_updates_log "Metadata refresh before startup install failed on $(mageops::security_updates_node_label); continuing with cached metadata."
+    fi
+
     for (( attempt = 1; ; attempt++ )); do
         set +e
         report="$(LC_ALL=C dnf -y --security update 2>&1)"

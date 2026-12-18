@@ -8,6 +8,7 @@ Environment=LC_ALL=C
 EnvironmentFile=/etc/dnf/security-updates.conf
 RuntimeDirectory=security-updates
 ExecCondition=/usr/local/bin/mageopscli security_updates check
+ExecStartPre=-/usr/bin/dnf makecache --refresh
 {% if item.download_hooks | default(false) %}
 ExecStartPost=/usr/local/bin/mageopscli security_updates download-complete
 {% endif %}
