@@ -9,6 +9,18 @@ acl client_ip_whitelist {
 }
 {% endif %}
 
+{% if varnish_throttling_enabled and varnish_throttling_whitelisted_ips | length > 0 %}
+acl throttling_ip_whitelist {
+    {% for ip in varnish_throttling_whitelisted_ips %}
+    {% if ip | ansible.utils.ipaddr('network') %}
+    "{{ ip | ansible.utils.ipaddr('network') }}"/{{ ip | ansible.utils.ipaddr('prefix') }};
+    {% else %}
+    "{{ ip | ansible.utils.ipaddr('address') }}";
+    {% endif %}
+    {% endfor %}
+}
+{% endif %}
+
 acl purge {
     "127.0.0.1";
     {% for ip in varnish_purge_trusted_ips %}
