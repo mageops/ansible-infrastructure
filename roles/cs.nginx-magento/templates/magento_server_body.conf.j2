@@ -78,12 +78,6 @@ location ~* ^/sitemap\.xml {
 
 
 location / {
-    {% if mageops_https_enable %}
-        if ($http_x_forwarded_proto = 'http') {
-            return 301 https://$http_host$request_uri;
-        }
-    {% endif %}
-
     add_header Vary "Accept-Encoding";
 
     try_files $uri $uri/ /index.php$is_args$args;

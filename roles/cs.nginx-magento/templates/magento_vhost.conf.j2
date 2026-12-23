@@ -32,6 +32,12 @@ server {
 
     server_name {{ config.hostname }};
 
+{% if mageops_https_enable %}
+    if ($http_x_forwarded_proto = 'http') {
+        return 301 https://$http_host$request_uri;
+    }
+{% endif %}
+
     set $MAGE_ROOT {{ magento_live_release_dir }};
     set $MAGE_MODE {{ nginx_magento_mode }};
     set $PROJ_NAME {{ mageops_project }};
@@ -105,6 +111,12 @@ server {
 {% else %}
 server {
     listen {{ nginx_app_port }};
+
+{% if mageops_https_enable %}
+    if ($http_x_forwarded_proto = 'http') {
+        return 301 https://$http_host$request_uri;
+    }
+{% endif %}
 
 {% if nginx_custom_redirects %}
     if ($perm_redirect_uri) {
