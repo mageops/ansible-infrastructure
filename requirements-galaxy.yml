@@ -1,33 +1,48 @@
 roles:
-  - src: geerlingguy.mysql
+  - name: geerlingguy.mysql
+    src: https://github.com/geerlingguy/ansible-role-mysql.git
     version: 6.3.1
-  - src: geerlingguy.composer
+  - name: geerlingguy.composer
+    src: https://github.com/geerlingguy/ansible-role-composer.git
     version: 1.9.2
-  - src: geerlingguy.ntp
+  - name: geerlingguy.ntp
+    src: https://github.com/geerlingguy/ansible-role-ntp.git
     version: 4.0.0
-  - src: zauberpony.mysql-query
+  - name: zauberpony.mysql-query
+    src: https://github.com/zauberpony/ansible-mysql-query.git
     version: v0.6.1
-  - src: pinkeen.postfix
+  - name: pinkeen.postfix
+    src: https://github.com/pinkeen/ansible-role-postfix.git
     version: v1.1
 
 collections:
-  - name: community.aws
+  - name: https://github.com/ansible-collections/community.aws.git
+    type: git
     version: 11.0.0
-  - name: amazon.aws
+  - name: https://github.com/ansible-collections/amazon.aws.git
+    type: git
     version: 11.0.0
-  - name: community.mysql
+  - name: https://github.com/ansible-collections/community.mysql.git
+    type: git
     version: 4.1.0
-  - name: ansible.utils
-    version: 6.0.1
-  - name: community.general
+  - name: https://github.com/ansible-collections/ansible.utils.git
+    type: git
+    version: v6.0.1
+  - name: https://github.com/ansible-collections/community.general.git
+    type: git
     version: 12.4.0
-  - name: ansible.posix
+  - name: https://github.com/ansible-collections/ansible.posix.git
+    type: git
     version: 2.1.0
-  - name: community.rabbitmq
+  - name: https://github.com/ansible-collections/community.rabbitmq.git
+    type: git
     version: 1.6.0
-  - name: community.crypto
+  - name: https://github.com/ansible-collections/community.crypto.git
+    type: git
     version: 3.1.1
-  - name: ansible.netcommon
-    version: 8.4.0
-  - name: containers.podman
+  - name: https://github.com/ansible-collections/ansible.netcommon.git
+    type: git
+    version: v8.4.0
+  - name: https://github.com/containers/ansible-podman-collections.git
+    type: git
     version: 1.19.0
